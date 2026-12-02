@@ -1,9 +1,9 @@
 {
-  "name": "Kitchen Recipes",
-  "short_name": "Recipes",
+  "name": "CookBook",
+  "short_name": "CookBook",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1e293b",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
   "orientation": "portrait"
 }
