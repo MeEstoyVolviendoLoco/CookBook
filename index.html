@@ -50,27 +50,15 @@
       </div>
 
       <div class="detail-content">
-        <h2 id="detail-name"></h2>
         <div id="detail-meta" class="detail-meta"></div>
         <div id="detail-tags" class="card-tags"></div>
         <div id="detail-source" class="detail-source"></div>
-
-        <!-- Control de raciones y reinicio de escala -->
-        <div class="servings-bar">
-          <span class="servings-label">Servings</span>
-          <div class="servings-controls">
-            <button id="btn-servings-minus" class="qty-btn">-</button>
-            <input type="text" id="input-servings" class="qty-input" inputmode="decimal">
-            <button id="btn-servings-plus" class="qty-btn">+</button>
-            <button id="btn-scale-reset" class="text-btn hidden">Reset</button>
-          </div>
-        </div>
 
         <!-- Lista de ingredientes agrupados por categoria -->
         <div class="section-block">
           <div class="section-header">
             <h3>Ingredients</h3>
-            <span class="hint-text">Tap any quantity to scale</span>
+            <span class="hint-text">Tap quantity to scale</span>
           </div>
           <div id="detail-ingredients" class="ingredients-list"></div>
         </div>
@@ -78,7 +66,7 @@
         <!-- Pasos de preparacion -->
         <div class="section-block">
           <h3>Steps</h3>
-          <ol id="detail-steps" class="steps-list"></ol>
+          <div id="detail-steps" class="steps-list"></div>
         </div>
 
         <!-- Notas propias de la receta -->
@@ -249,8 +237,23 @@
     </div>
   </div>
 
-  <!-- Notificacion flotante (Toast) -->
-  <div id="toast" class="toast hidden"></div>
+  <!-- Modal compacto para escalar raciones o ingredientes -->
+  <div id="modal-scale" class="modal modal-center hidden">
+    <div class="modal-content scale-modal-content">
+      <div class="modal-header">
+        <h3 id="scale-modal-title">Scale</h3>
+        <button class="icon-btn modal-close" data-modal="modal-scale">&times;</button>
+      </div>
+      <div class="scale-input-wrap">
+        <input type="text" id="scale-modal-input" inputmode="decimal" placeholder="e.g. 2 or 1/2" autocomplete="off">
+        <span id="scale-modal-unit" class="scale-unit-badge"></span>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="text-btn modal-close" data-modal="modal-scale">Cancel</button>
+        <button type="button" id="btn-apply-scale" class="primary-btn">Apply</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

@@ -7,24 +7,48 @@ const STATE = {
   annSearchQuery: "",
   currentRecipe: null,
   scaleFactor: 1,
+  scaleTarget: null,
   wakeLock: null
 };
 
 // Unidades permitidas en el sistema
 const UNITS = ["g", "kg", "mL", "L", "uds", "chda", "chda postre", "al gusto"];
 
-// Categorias ordenadas con sus iconos SVG monocromos
+// Categorias ordenadas con sus codigos Unicode de iconos a color
 const CATEGORIES = [
-  { id: "vegetables", label: "Vegetables", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c4-4 7-8 7-13a7 7 0 10-14 0c0 5 3 9 7 13z"/><path d="M12 9v13"/></svg>' },
-  { id: "fruits", label: "Fruits", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="14" r="7"/><path d="M12 7c0-3 2-5 5-5"/><path d="M12 7c-1-2-3-3-5-3"/></svg>' },
-  { id: "meat", label: "Meat", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-2.5-2.5-7-1.5-10.5 2S4 15.5 6.5 18s7 1.5 10.5-2 4.5-8.5 2-11z"/><circle cx="14.5" cy="9.5" r="2"/></svg>' },
-  { id: "fish", label: "Fish", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c2.5-4 7-5 11.5-3 2 1 3 2 4 3-1 1-2 2-4 3-4.5 2-9 1-11.5-3z"/><path d="M6.5 12L2 8.5v7L6.5 12z"/><circle cx="17" cy="11.5" r="1"/></svg>' },
-  { id: "dairy", label: "Dairy & Eggs", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3C8.5 3 6 9 6 14a6 6 0 0012 0c0-5-2.5-11-6-11z"/></svg>' },
-  { id: "pantry", label: "Pantry", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M8 6V3h8v3M9 12h6"/></svg>' },
-  { id: "liquids", label: "Liquids & Oils", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>' },
-  { id: "spices", label: "Spices", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>' },
-  { id: "other", label: "Other", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>' }
+  { id: "vegetables", label: "Vegetables", icon: String.fromCodePoint(0x1F955) },
+  { id: "fruits", label: "Fruits", icon: String.fromCodePoint(0x1F34E) },
+  { id: "meat", label: "Meat", icon: String.fromCodePoint(0x1F969) },
+  { id: "fish", label: "Fish", icon: String.fromCodePoint(0x1F41F) },
+  { id: "dairy", label: "Dairy & Eggs", icon: String.fromCodePoint(0x1F95B) },
+  { id: "pantry", label: "Pantry", icon: String.fromCodePoint(0x1F96B) },
+  { id: "liquids", label: "Liquids & Oils", icon: String.fromCodePoint(0x1F4A7) },
+  { id: "spices", label: "Spices", icon: String.fromCodePoint(0x1F336) },
+  { id: "other", label: "Other", icon: String.fromCodePoint(0x1F9C1) }
 ];
+
+// Diccionario de paises (ingles y espanol) a codigo ISO para banderas
+const COUNTRY_CODES = {
+  spain: "ES", espana: "ES", turkey: "TR", turquia: "TR",
+  finland: "FI", finlandia: "FI", italy: "IT", italia: "IT",
+  france: "FR", francia: "FR", germany: "DE", alemania: "DE",
+  mexico: "MX", japan: "JP", japon: "JP", china: "CN",
+  india: "IN", thailand: "TH", tailandia: "TH", greece: "GR", grecia: "GR",
+  morocco: "MA", marruecos: "MA", portugal: "PT", peru: "PE",
+  usa: "US", "united states": "US", "estados unidos": "US",
+  uk: "GB", "united kingdom": "GB", "reino unido": "GB",
+  korea: "KR", corea: "KR", vietnam: "VN", lebanon: "LB", libano: "LB",
+  argentina: "AR", brazil: "BR", brasil: "BR", sweden: "SE", suecia: "SE",
+  norway: "NO", noruega: "NO", poland: "PL", polonia: "PL"
+};
+
+// Devuelve la bandera Unicode correspondiente al nombre del pais
+function getCountryFlag(countryName) {
+  const key = normalizeText(countryName).trim();
+  const iso = COUNTRY_CODES[key];
+  if (!iso) return "";
+  return String.fromCodePoint(...iso.split("").map((c) => 127397 + c.charCodeAt(0)));
+}
 
 // Imagen SVG por defecto cuando una receta no tiene foto asignada
 const PLACEHOLDER_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-family='sans-serif' font-size='20'%3ENo Photo%3C/text%3E%3C/svg%3E";
@@ -304,6 +328,8 @@ function renderRecipesList() {
 
   container.innerHTML = filtered.map((r) => {
     const imgSrc = r.image_file ? `./images/${r.image_file}` : PLACEHOLDER_IMG;
+    const flag = getCountryFlag(r.country);
+    const displayTitle = flag ? `${flag} ${r.name}` : r.name;
     const tagsHtml = String(r.tags || "").split(",").filter((t) => t.trim()).map((t) =>
       `<span class="mini-tag">${t.trim()}</span>`
     ).join("");
@@ -313,7 +339,7 @@ function renderRecipesList() {
       <article class="recipe-card" data-id="${r.id}">
         <img class="recipe-thumb" src="${imgSrc}" onerror="this.src='${PLACEHOLDER_IMG}'" alt="${r.name}">
         <div class="recipe-card-body">
-          <div class="recipe-card-title">${r.name}</div>
+          <div class="recipe-card-title">${displayTitle}</div>
           <div class="recipe-card-meta">${metaParts || "No metadata"}</div>
           <div class="card-tags">${tagsHtml}</div>
         </div>
@@ -329,8 +355,22 @@ function openRecipeDetail(recipeId) {
 
   STATE.currentRecipe = recipe;
   STATE.scaleFactor = 1;
+  const flag = getCountryFlag(recipe.country);
+  const headerTitle = flag ? `${flag} ${recipe.name}` : recipe.name;
   renderRecipeDetail();
-  switchView("view-detail", recipe.name);
+  switchView("view-detail", headerTitle);
+}
+
+// Abre el modal compacto de escalado para raciones o ingredientes
+function openScaleModal(target) {
+  STATE.scaleTarget = target;
+  document.getElementById("scale-modal-title").textContent = `Scale: ${target.label}`;
+  document.getElementById("scale-modal-unit").textContent = target.dispUnit;
+  const input = document.getElementById("scale-modal-input");
+  input.value = target.currentDisplay;
+  document.getElementById("modal-scale").classList.remove("hidden");
+  input.focus();
+  input.select();
 }
 
 // Renderiza el contenido completo del detalle de receta aplicando la escala actual
@@ -342,9 +382,18 @@ function renderRecipeDetail() {
   imgEl.src = r.image_file ? `./images/${r.image_file}` : PLACEHOLDER_IMG;
   imgEl.onerror = () => { imgEl.src = PLACEHOLDER_IMG; };
 
-  document.getElementById("detail-name").textContent = r.name;
-  const metaParts = [r.country, r.prep_time ? `${r.prep_time} min` : ""].filter(Boolean);
-  document.getElementById("detail-meta").textContent = metaParts.join(" • ");
+  const baseServings = Number(r.servings) || 1;
+  const scaledServings = formatDecimal(baseServings * STATE.scaleFactor);
+  const metaItems = [r.country, r.prep_time ? `${r.prep_time} min` : ""].filter(Boolean);
+  const resetHtml = STATE.scaleFactor !== 1
+    ? `<button id="btn-scale-reset" class="text-btn">Reset</button>`
+    : "";
+
+  document.getElementById("detail-meta").innerHTML = `
+    ${metaItems.length ? `<span>${metaItems.join(" • ")}</span><span>•</span>` : ""}
+    <button id="btn-scale-servings" class="ing-qty-btn">${scaledServings} servings</button>
+    ${resetHtml}
+  `;
 
   document.getElementById("detail-tags").innerHTML = String(r.tags || "")
     .split(",").filter((t) => t.trim())
@@ -360,10 +409,6 @@ function renderRecipeDetail() {
     sourceEl.innerHTML = "";
   }
 
-  const baseServings = Number(r.servings) || 1;
-  document.getElementById("input-servings").value = formatDecimal(baseServings * STATE.scaleFactor);
-  document.getElementById("btn-scale-reset").classList.toggle("hidden", STATE.scaleFactor === 1);
-
   // Ordena los ingredientes segun el orden fijo de categorias
   const ingredients = safeJsonParse(r.ingredients_json, []);
   const catOrder = CATEGORIES.map((c) => c.id);
@@ -374,16 +419,15 @@ function renderRecipeDetail() {
   });
 
   const ingContainer = document.getElementById("detail-ingredients");
-  ingContainer.innerHTML = sorted.map((ing, idx) => {
+  ingContainer.innerHTML = sorted.map((ing) => {
     const cat = CATEGORIES.find((c) => c.id === ing.category) || CATEGORIES[CATEGORIES.length - 1];
     const scaled = getScaledDisplay(ing.quantity, ing.unit, STATE.scaleFactor);
     const isScalable = scaled.value !== null;
 
     return `
       <div class="ingredient-row">
-        <input type="checkbox" class="ing-check" aria-label="Check ingredient">
-        <span class="ing-icon" title="${cat.label}">${cat.icon}</span>
-        <button class="ing-qty-btn" data-idx="${idx}" data-base="${ing.quantity}" data-unit="${ing.unit}" data-disp-unit="${scaled.unit}" ${isScalable ? "" : "disabled"}>
+        <button class="pill-toggle ing-pill" data-icon="${cat.icon}" title="${cat.label}">${cat.icon}</button>
+        <button class="ing-qty-btn" data-name="${ing.name}" data-base="${ing.quantity}" data-unit="${ing.unit}" data-disp-unit="${scaled.unit}" data-curr="${scaled.value ?? ""}" ${isScalable ? "" : "disabled"}>
           ${scaled.text}
         </button>
         <span class="ing-name">${ing.name}</span>
@@ -391,8 +435,14 @@ function renderRecipeDetail() {
     `;
   }).join("");
 
+  // Renderiza los pasos con pastilla numerada clicable
   const steps = safeJsonParse(r.steps_json, []);
-  document.getElementById("detail-steps").innerHTML = steps.map((s) => `<li>${s}</li>`).join("");
+  document.getElementById("detail-steps").innerHTML = steps.map((s, idx) => `
+    <div class="step-row">
+      <button class="pill-toggle step-pill" data-num="${idx + 1}">${idx + 1}</button>
+      <span class="step-text">${s}</span>
+    </div>
+  `).join("");
 
   const notesBlock = document.getElementById("detail-notes-block");
   if (r.notes && String(r.notes).trim()) {
@@ -594,60 +644,78 @@ function bindEvents() {
   document.getElementById("btn-wakelock").addEventListener("click", toggleWakeLock);
   document.getElementById("btn-edit-recipe").addEventListener("click", () => openRecipeModal(STATE.currentRecipe));
 
-  document.getElementById("btn-servings-minus").addEventListener("click", () => {
-    const base = Number(STATE.currentRecipe.servings) || 1;
-    const current = base * STATE.scaleFactor;
-    if (current > 1) {
-      STATE.scaleFactor = (current - 1) / base;
+  document.getElementById("detail-meta").addEventListener("click", (e) => {
+    if (e.target.id === "btn-scale-reset") {
+      STATE.scaleFactor = 1;
       renderRecipeDetail();
+      return;
+    }
+    if (e.target.id === "btn-scale-servings") {
+      const base = Number(STATE.currentRecipe.servings) || 1;
+      openScaleModal({
+        type: "servings",
+        label: "Servings",
+        baseQty: base,
+        baseUnit: "servings",
+        dispUnit: "servings",
+        currentDisplay: formatDecimal(base * STATE.scaleFactor)
+      });
     }
   });
 
-  document.getElementById("btn-servings-plus").addEventListener("click", () => {
-    const base = Number(STATE.currentRecipe.servings) || 1;
-    const current = base * STATE.scaleFactor;
-    STATE.scaleFactor = (current + 1) / base;
-    renderRecipeDetail();
-  });
-
-  document.getElementById("input-servings").addEventListener("change", (e) => {
-    const val = parseQuantity(e.target.value);
-    const base = Number(STATE.currentRecipe.servings) || 1;
-    if (val && val > 0) {
-      STATE.scaleFactor = val / base;
-      renderRecipeDetail();
-    }
-  });
-
-  document.getElementById("btn-scale-reset").addEventListener("click", () => {
-    STATE.scaleFactor = 1;
-    renderRecipeDetail();
-  });
-
-  // Escalado dinamico al pulsar cualquier cantidad de ingrediente y tachado con checkbox
+  // Tachado con pastilla de icono y escalado con modal en ingredientes
   document.getElementById("detail-ingredients").addEventListener("click", (e) => {
-    if (e.target.classList.contains("ing-check")) {
-      e.target.closest(".ingredient-row").classList.toggle("checked", e.target.checked);
+    const pill = e.target.closest(".ing-pill");
+    if (pill) {
+      const row = pill.closest(".ingredient-row");
+      const isChecked = row.classList.toggle("checked");
+      pill.textContent = isChecked ? String.fromCodePoint(0x2713) : pill.dataset.icon;
       return;
     }
     const qtyBtn = e.target.closest(".ing-qty-btn");
     if (!qtyBtn || qtyBtn.disabled) return;
 
-    const baseQty = parseFloat(qtyBtn.dataset.base);
-    const baseUnit = qtyBtn.dataset.unit;
-    const dispUnit = qtyBtn.dataset.dispUnit;
-    const userInput = prompt(`Enter new quantity in ${dispUnit} (decimals or fractions like 1/2):`);
-    let newQty = parseQuantity(userInput);
-    if (!newQty || newQty <= 0) return;
+    openScaleModal({
+      type: "ingredient",
+      label: qtyBtn.dataset.name,
+      baseQty: parseFloat(qtyBtn.dataset.base),
+      baseUnit: qtyBtn.dataset.unit,
+      dispUnit: qtyBtn.dataset.dispUnit,
+      currentDisplay: formatDecimal(parseFloat(qtyBtn.dataset.curr))
+    });
+  });
 
-    // Ajusta si la unidad mostrada fue auto-convertida respecto a la unidad base
-    if (baseUnit === "g" && dispUnit === "kg") newQty *= 1000;
-    if (baseUnit === "kg" && dispUnit === "g") newQty /= 1000;
-    if (baseUnit === "mL" && dispUnit === "L") newQty *= 1000;
-    if (baseUnit === "L" && dispUnit === "mL") newQty /= 1000;
+  // Tachado con pastilla numerada en pasos
+  document.getElementById("detail-steps").addEventListener("click", (e) => {
+    const pill = e.target.closest(".step-pill");
+    if (!pill) return;
+    const row = pill.closest(".step-row");
+    const isChecked = row.classList.toggle("checked");
+    pill.textContent = isChecked ? String.fromCodePoint(0x2713) : pill.dataset.num;
+  });
 
-    STATE.scaleFactor = newQty / baseQty;
+  // Aplicar escalado desde el modal compacto (clic o tecla Enter)
+  const applyScaleAction = () => {
+    const target = STATE.scaleTarget;
+    if (!target) return;
+    let newQty = parseQuantity(document.getElementById("scale-modal-input").value);
+    if (!newQty || newQty <= 0) {
+      showToast("Enter a valid positive number");
+      return;
+    }
+    if (target.baseUnit === "g" && target.dispUnit === "kg") newQty *= 1000;
+    if (target.baseUnit === "kg" && target.dispUnit === "g") newQty /= 1000;
+    if (target.baseUnit === "mL" && target.dispUnit === "L") newQty *= 1000;
+    if (target.baseUnit === "L" && target.dispUnit === "mL") newQty /= 1000;
+
+    STATE.scaleFactor = newQty / target.baseQty;
+    document.getElementById("modal-scale").classList.add("hidden");
     renderRecipeDetail();
+  };
+
+  document.getElementById("btn-apply-scale").addEventListener("click", applyScaleAction);
+  document.getElementById("scale-modal-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") applyScaleAction();
   });
 
   // Botones flotantes y cierre de modales

@@ -554,3 +554,103 @@ body {
   font-size: 0.85rem;
   z-index: 300;
 }
+
+/* Fila compacta de metadatos y raciones */
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+/* Pastillas clicables para tachar ingredientes y pasos */
+.pill-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.ingredient-row.checked .pill-toggle,
+.step-row.checked .pill-toggle {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+/* Filas de pasos con pastilla numerada */
+.steps-list {
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  font-size: 0.95rem;
+}
+
+.step-row.checked {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.step-text {
+  flex: 1;
+  padding-top: 4px;
+}
+
+/* Modal centrado para escalado */
+.modal-center {
+  align-items: center;
+  padding: 16px;
+}
+
+.scale-modal-content {
+  max-width: 340px;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.scale-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.scale-input-wrap input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.scale-unit-badge {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
