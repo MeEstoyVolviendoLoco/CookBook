@@ -1,5 +1,5 @@
 // Nombre de la cache y archivos estaticos de la interfaz
-const CACHE_NAME = "kitchen-recipes-v1";
+const CACHE_NAME = "kitchen-recipes-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
