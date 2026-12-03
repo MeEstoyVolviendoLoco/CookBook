@@ -126,8 +126,9 @@ async function syncData() {
     setSyncBadge("Online", true);
     showToast("Synced successfully");
   } catch (err) {
+    console.error("Sync error:", err);
     setSyncBadge("Offline", false);
-    showToast("Offline mode: using local cache");
+    showToast("Sync error: " + err.message);
   }
 }
 
