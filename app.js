@@ -329,18 +329,17 @@ function renderRecipesList() {
 
   container.innerHTML = filtered.map((r) => {
     const imgSrc = r.image_file ? `./images/${r.image_file}` : PLACEHOLDER_IMG;
-    const flag = getCountryFlag(r.country);
-    const displayTitle = flag ? `${flag} ${r.name}` : r.name;
+    const countryDisplay = getCountryFlag(r.country) || r.country;
     const tagsHtml = String(r.tags || "").split(",").filter((t) => t.trim()).map((t) =>
       `<span class="mini-tag">${t.trim()}</span>`
     ).join("");
-    const metaParts = [r.country, r.prep_time ? `${r.prep_time} min` : ""].filter(Boolean).join(" • ");
+    const metaParts = [countryDisplay, r.prep_time ? `${r.prep_time} min` : ""].filter(Boolean).join(" • ");
 
     return `
       <article class="recipe-card" data-id="${r.id}">
         <img class="recipe-thumb" src="${imgSrc}" onerror="this.src='${PLACEHOLDER_IMG}'" alt="${r.name}">
         <div class="recipe-card-body">
-          <div class="recipe-card-title">${displayTitle}</div>
+          <div class="recipe-card-title">${r.name}</div>
           <div class="recipe-card-meta">${metaParts || "No metadata"}</div>
           <div class="card-tags">${tagsHtml}</div>
         </div>
@@ -356,10 +355,8 @@ function openRecipeDetail(recipeId) {
 
   STATE.currentRecipe = recipe;
   STATE.scaleFactor = 1;
-  const flag = getCountryFlag(recipe.country);
-  const headerTitle = flag ? `${flag} ${recipe.name}` : recipe.name;
   renderRecipeDetail();
-  switchView("view-detail", headerTitle);
+  switchView("view-detail", recipe.name);
 }
 
 // Abre el modal compacto de escalado para raciones o ingredientes
@@ -385,7 +382,8 @@ function renderRecipeDetail() {
 
   const baseServings = Number(r.servings) || 1;
   const scaledServings = formatDecimal(baseServings * STATE.scaleFactor);
-  const metaItems = [r.country, r.prep_time ? `${r.prep_time} min` : ""].filter(Boolean);
+  const countryDisplay = getCountryFlag(r.country) || r.country;
+  const metaItems = [countryDisplay, r.prep_time ? `${r.prep_time} min` : ""].filter(Boolean);
   const resetHtml = STATE.scaleFactor !== 1
     ? `<button id="btn-scale-reset" class="text-btn">Reset</button>`
     : "";
