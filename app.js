@@ -322,6 +322,11 @@ function renderRecipesList() {
     return ingredients.some((ing) => normalizeText(ing.name).includes(q));
   });
 
+  // Ordena alfabeticamente las recetas filtradas segun reglas del espanol
+  filtered.sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base" })
+  );
+
   if (filtered.length === 0) {
     container.innerHTML = `<p class="hint-text" style="text-align:center;padding:32px 0;">No recipes found.</p>`;
     return;

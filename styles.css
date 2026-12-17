@@ -3,7 +3,7 @@
   --bg: #f3f1ed;
   --surface: #ffffff;
   --surface-checked: #e7e5e0;
-  --primary: #1c1917;
+  --primary: #1e3a5f;
   --accent: #c2410c;
   --accent-soft: #ffedd5;
   --accent-border: #fed7aa;
@@ -473,7 +473,8 @@ body {
   background: var(--surface);
   width: 100%;
   max-width: 720px;
-  max-height: 92vh;
+  max-height: 85vh;
+  max-height: 85dvh;
   overflow-y: auto;
   border-radius: 16px 16px 0 0;
   padding: 18px 16px 24px;
