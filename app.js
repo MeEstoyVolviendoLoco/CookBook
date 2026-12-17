@@ -2,7 +2,7 @@
 const STATE = {
   recipes: [],
   annotations: [],
-  activeTag: "all",
+  activeTags: [],
   searchQuery: "",
   annSearchQuery: "",
   currentRecipe: null,
@@ -283,7 +283,7 @@ function renderAll() {
   renderAnnotationsList();
 }
 
-// Genera los chips de etiquetas unicas disponibles en las recetas
+// Genera los chips de etiquetas unicas con soporte para seleccion multiple
 function renderTagFilters() {
   const container = document.getElementById("tag-filters");
   const tagSet = new Set();
@@ -296,11 +296,16 @@ function renderTagFilters() {
   });
 
   const tags = ["all", ...Array.from(tagSet).sort()];
-  container.innerHTML = tags.map((tag) => `
-    <button class="tag-chip ${STATE.activeTag === tag ? "active" : ""}" data-tag="${tag}">
-      ${tag === "all" ? "All" : tag}
-    </button>
-  `).join("");
+  container.innerHTML = tags.map((tag) => {
+    const isActive = tag === "all"
+      ? STATE.activeTags.length === 0
+      : STATE.activeTags.includes(tag);
+    return `
+      <button class="tag-chip ${isActive ? "active" : ""}" data-tag="${tag}">
+        ${tag === "all" ? "All" : tag}
+      </button>
+    `;
+  }).join("");
 }
 
 // Filtra y renderiza el listado de recetas
@@ -309,9 +314,10 @@ function renderRecipesList() {
   const q = normalizeText(STATE.searchQuery);
 
   const filtered = STATE.recipes.filter((r) => {
-    if (STATE.activeTag !== "all") {
+    if (STATE.activeTags.length > 0) {
       const rTags = String(r.tags || "").split(",").map((t) => normalizeText(t.trim()));
-      if (!rTags.includes(normalizeText(STATE.activeTag))) return false;
+      const matchesAll = STATE.activeTags.every((t) => rTags.includes(normalizeText(t)));
+      if (!matchesAll) return false;
     }
     if (!q) return true;
 
@@ -334,7 +340,8 @@ function renderRecipesList() {
 
   container.innerHTML = filtered.map((r) => {
     const imgSrc = r.image_file ? `./images/${r.image_file}` : PLACEHOLDER_IMG;
-    const countryDisplay = getCountryFlag(r.country) || r.country;
+    const flag = getCountryFlag(r.country);
+    const countryDisplay = flag ? `<span class="country-flag">${flag}</span>` : r.country;
     const tagsHtml = String(r.tags || "").split(",").filter((t) => t.trim()).map((t) =>
       `<span class="mini-tag">${t.trim()}</span>`
     ).join("");
@@ -387,7 +394,8 @@ function renderRecipeDetail() {
 
   const baseServings = Number(r.servings) || 1;
   const scaledServings = formatDecimal(baseServings * STATE.scaleFactor);
-  const countryDisplay = getCountryFlag(r.country) || r.country;
+  const flag = getCountryFlag(r.country);
+  const countryDisplay = flag ? `<span class="country-flag">${flag}</span>` : r.country;
   const metaItems = [countryDisplay, r.prep_time ? `${r.prep_time} min` : ""].filter(Boolean);
   const resetHtml = STATE.scaleFactor !== 1
     ? `<button id="btn-scale-reset" class="text-btn">Reset</button>`
@@ -633,7 +641,16 @@ function bindEvents() {
   document.getElementById("tag-filters").addEventListener("click", (e) => {
     const chip = e.target.closest(".tag-chip");
     if (!chip) return;
-    STATE.activeTag = chip.dataset.tag;
+    const tag = chip.dataset.tag;
+
+    if (tag === "all") {
+      STATE.activeTags = [];
+    } else {
+      const idx = STATE.activeTags.indexOf(tag);
+      if (idx !== -1) STATE.activeTags.splice(idx, 1);
+      else STATE.activeTags.push(tag);
+    }
+
     renderTagFilters();
     renderRecipesList();
   });

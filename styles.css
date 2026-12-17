@@ -5,9 +5,11 @@
   --surface-checked: #e7e5e0;
   --primary: #1e3a5f;
   --accent: #c2410c;
-  --accent-soft: #ffedd5;
-  --accent-border: #fed7aa;
-  --accent-dark: #9a3412;
+--tag-bg: #e7e2da;
+  --tag-text: #44403c;
+  --qty-bg: #e0f2fe;
+  --qty-border: #bae6fd;
+  --qty-text: #0c4a6e;
   --text: #292524;
   --muted: #78716c;
   --border: #e2ddd5;
@@ -196,11 +198,17 @@ body {
 
 .mini-tag {
   font-size: 0.72rem;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--tag-bg);
+  color: var(--tag-text);
   padding: 2px 7px;
   border-radius: 6px;
   font-weight: 500;
+}
+
+.country-flag {
+  font-size: 1.2em;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 /* Vista de detalle de receta */
@@ -307,13 +315,13 @@ body {
 }
 
 .ing-qty-btn {
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
+  background: var(--qty-bg);
+  border: 1px solid var(--qty-border);
   border-radius: 6px;
   padding: 3px 8px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--accent-dark);
+  color: var(--qty-text);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -360,7 +368,6 @@ body {
 
 .ingredient-row.checked .ing-name,
 .step-row.checked .step-text {
-  text-decoration: line-through;
   color: var(--muted);
 }
 
