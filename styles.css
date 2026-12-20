@@ -368,6 +368,7 @@ body {
 .step-text {
   flex: 1;
   padding-top: 4px;
+  white-space: pre-wrap;
 }
 
 /* Estado marcado/tachado en ingredientes y pasos */

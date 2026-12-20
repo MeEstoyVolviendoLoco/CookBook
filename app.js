@@ -575,7 +575,7 @@ function populateRecipeForm(r) {
   document.getElementById("rec-notes").value = r.notes || "";
 
   const steps = safeJsonParse(r.steps_json, []);
-  document.getElementById("rec-steps").value = steps.join("\n");
+  document.getElementById("rec-steps").value = steps.join("\n\n");
 
   const ingList = document.getElementById("form-ingredients-list");
   ingList.innerHTML = "";
@@ -792,7 +792,7 @@ function bindEvents() {
     })).filter((i) => i.name);
 
     const steps = document.getElementById("rec-steps").value
-      .split("\n").map((s) => s.trim()).filter(Boolean);
+      .split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
 
     const payload = {
       id: document.getElementById("rec-id").value || undefined,
