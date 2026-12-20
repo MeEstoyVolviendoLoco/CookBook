@@ -27,7 +27,10 @@ const CATEGORIES = [
   { id: "other", label: "Other", icon: String.fromCodePoint(0x1F9C1) }
 ];
 
-// Diccionario de paises (ingles y espanol) a codigo ISO para banderas
+// Icono SVG de enlace para fuentes con URL
+const LINK_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>';
+
+// Diccionario ampliado de paises (ingles y espanol) a codigo ISO
 const COUNTRY_CODES = {
   spain: "ES", espana: "ES", turkey: "TR", turquia: "TR",
   finland: "FI", finlandia: "FI", italy: "IT", italia: "IT",
@@ -35,16 +38,23 @@ const COUNTRY_CODES = {
   mexico: "MX", japan: "JP", japon: "JP", china: "CN",
   india: "IN", thailand: "TH", tailandia: "TH", greece: "GR", grecia: "GR",
   morocco: "MA", marruecos: "MA", portugal: "PT", peru: "PE",
+  colombia: "CO", ireland: "IE", irlanda: "IE",
+  belgium: "BE", belgica: "BE", netherlands: "NL", holanda: "NL", "paises bajos": "NL",
+  switzerland: "CH", suiza: "CH", austria: "AT", denmark: "DK", dinamarca: "DK",
   usa: "US", "united states": "US", "estados unidos": "US",
-  uk: "GB", "united kingdom": "GB", "reino unido": "GB",
+  uk: "GB", "united kingdom": "GB", "reino unido": "GB", england: "GB", inglaterra: "GB",
   korea: "KR", corea: "KR", vietnam: "VN", lebanon: "LB", libano: "LB",
-  argentina: "AR", brazil: "BR", brasil: "BR", sweden: "SE", suecia: "SE",
-  norway: "NO", noruega: "NO", poland: "PL", polonia: "PL"
+  argentina: "AR", brazil: "BR", brasil: "BR", chile: "CL", ecuador: "EC",
+  venezuela: "VE", cuba: "CU", uruguay: "UY", canada: "CA", australia: "AU",
+  sweden: "SE", suecia: "SE", norway: "NO", noruega: "NO", poland: "PL", polonia: "PL",
+  russia: "RU", rusia: "RU", ukraine: "UA", ucrania: "UA", egypt: "EG", egipto: "EG",
+  hungary: "HU", hungria: "HU", romania: "RO", rumania: "RO", israel: "IL", syria: "SY", siria: "SY"
 };
 
-// Devuelve la bandera Unicode correspondiente al nombre del pais
+// Devuelve la bandera Unicode del pais o el globo terraqueo (Europa) si el origen esta vacio
 function getCountryFlag(countryName) {
   const key = normalizeText(countryName).trim();
+  if (!key) return String.fromCodePoint(0x1F30D);
   const iso = COUNTRY_CODES[key];
   if (!iso) return "";
   return String.fromCodePoint(...iso.split("").map((c) => 127397 + c.charCodeAt(0)));
@@ -411,12 +421,13 @@ function renderRecipeDetail() {
     .split(",").filter((t) => t.trim())
     .map((t) => `<span class="mini-tag">${t.trim()}</span>`).join("");
 
-  const sourceEl = document.getElementById("detail-source");
+const sourceEl = document.getElementById("detail-source");
   if (r.source || r.source_url) {
-    const label = r.source || "Original link";
-    sourceEl.innerHTML = r.source_url
-      ? `Source: <a href="${r.source_url}" target="_blank" rel="noopener">${label}</a>`
-      : `Source: ${label}`;
+    const textPart = r.source ? `<span>Source: ${r.source}</span>` : `<span>Source:</span>`;
+    const linkPart = r.source_url
+      ? `<a href="${r.source_url}" target="_blank" rel="noopener" class="source-link-btn" aria-label="Open source link">${LINK_ICON_SVG}${r.source ? "" : " Link"}</a>`
+      : "";
+    sourceEl.innerHTML = `${textPart}${linkPart}`;
   } else {
     sourceEl.innerHTML = "";
   }
@@ -490,10 +501,11 @@ function renderAnnotationsList() {
   `).join("");
 }
 
-// Cambia entre las vistas principales de la interfaz
+// Cambia entre las vistas principales de la interfaz y reinicia el scroll arriba
 function switchView(viewId, title = "CookBook") {
   document.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
   document.getElementById(viewId).classList.remove("hidden");
+  window.scrollTo(0, 0);
 
   const isDetail = viewId === "view-detail";
   document.getElementById("btn-back").classList.toggle("hidden", !isDetail);
@@ -797,7 +809,10 @@ function bindEvents() {
       steps_json: steps
     };
 
+    const btn = document.getElementById("btn-save-recipe");
+    btn.disabled = true;
     const saved = await postAction("save_recipe", payload);
+    btn.disabled = false;
     if (saved) {
       const idx = STATE.recipes.findIndex((r) => String(r.id) === String(saved.id));
       if (idx !== -1) STATE.recipes[idx] = saved;
@@ -816,7 +831,10 @@ function bindEvents() {
   document.getElementById("btn-delete-recipe").addEventListener("click", async () => {
     const id = document.getElementById("rec-id").value;
     if (!id || !confirm("Delete this recipe permanently?")) return;
+    const btn = document.getElementById("btn-delete-recipe");
+    btn.disabled = true;
     const res = await postAction("delete_recipe", { id });
+    btn.disabled = false;
     if (res && res.deleted) {
       STATE.recipes = STATE.recipes.filter((r) => String(r.id) !== String(id));
       saveLocalData();
@@ -855,7 +873,10 @@ function bindEvents() {
       content
     };
 
+    const btn = document.getElementById("btn-save-annotation");
+    btn.disabled = true;
     const saved = await postAction("save_annotation", payload);
+    btn.disabled = false;
     if (saved) {
       const idx = STATE.annotations.findIndex((a) => String(a.id) === String(saved.id));
       if (idx !== -1) STATE.annotations[idx] = saved;
@@ -870,7 +891,10 @@ function bindEvents() {
   document.getElementById("btn-delete-annotation").addEventListener("click", async () => {
     const id = document.getElementById("ann-id").value;
     if (!id || !confirm("Delete this note permanently?")) return;
+    const btn = document.getElementById("btn-delete-annotation");
+    btn.disabled = true;
     const res = await postAction("delete_annotation", { id });
+    btn.disabled = false;
     if (res && res.deleted) {
       STATE.annotations = STATE.annotations.filter((a) => String(a.id) !== String(id));
       saveLocalData();

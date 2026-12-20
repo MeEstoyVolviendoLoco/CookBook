@@ -200,8 +200,8 @@ body {
   font-size: 0.72rem;
   background: var(--tag-bg);
   color: var(--tag-text);
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 9px;
+  border-radius: 99px;
   font-weight: 500;
 }
 
@@ -257,12 +257,30 @@ body {
 }
 
 .detail-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.85rem;
   color: var(--muted);
   margin-top: 8px;
 }
 
-.detail-source a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.source-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--tag-bg);
+}
+
+.source-link-btn svg {
+  width: 15px;
+  height: 15px;
+}
 
 /* Bloques de ingredientes, pasos y notas */
 .section-block { margin-top: 16px; margin-bottom: 22px; }
@@ -317,8 +335,8 @@ body {
 .ing-qty-btn {
   background: var(--qty-bg);
   border: 1px solid var(--qty-border);
-  border-radius: 6px;
-  padding: 3px 8px;
+  border-radius: 99px;
+  padding: 3px 10px;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--qty-text);
@@ -606,4 +624,20 @@ body {
   border-radius: 99px;
   font-size: 0.85rem;
   z-index: 300;
+}
+
+/* Feedback tactil inmediato y estado opaco durante operaciones en nube */
+.fab:active,
+.primary-btn:active,
+.danger-btn:active,
+.pill-btn:active {
+  opacity: 0.65;
+  transform: scale(0.96);
+}
+
+button:disabled,
+.is-loading {
+  opacity: 0.5 !important;
+  pointer-events: none;
+  cursor: not-allowed;
 }
