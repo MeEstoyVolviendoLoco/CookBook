@@ -343,10 +343,15 @@ function renderRecipesList() {
     String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base" })
   );
 
+const alphaContainer = document.getElementById("alpha-index");
+
   if (filtered.length === 0) {
     container.innerHTML = `<p class="hint-text" style="text-align:center;padding:32px 0;">No recipes found.</p>`;
+    alphaContainer.innerHTML = "";
     return;
   }
+
+  const lettersSet = new Set();
 
   container.innerHTML = filtered.map((r) => {
     const imgSrc = r.image_file ? `./images/${r.image_file}` : PLACEHOLDER_IMG;
@@ -357,8 +362,12 @@ function renderRecipesList() {
     ).join("");
     const metaParts = [countryDisplay, r.prep_time ? `${r.prep_time} min` : ""].filter(Boolean).join(" • ");
 
+    const firstChar = (normalizeText(r.name).trim()[0] || "#").toUpperCase();
+    const letter = /[A-Z]/.test(firstChar) ? firstChar : "#";
+    lettersSet.add(letter);
+
     return `
-      <article class="recipe-card" data-id="${r.id}">
+      <article class="recipe-card" data-id="${r.id}" data-letter="${letter}">
         <img class="recipe-thumb" src="${imgSrc}" onerror="this.src='${PLACEHOLDER_IMG}'" alt="${r.name}">
         <div class="recipe-card-body">
           <div class="recipe-card-title">${r.name}</div>
@@ -368,6 +377,12 @@ function renderRecipesList() {
       </article>
     `;
   }).join("");
+
+  // Genera la barra lateral solo con las letras presentes en el listado
+  const letters = Array.from(lettersSet);
+  alphaContainer.innerHTML = letters.length > 1
+    ? letters.map((l) => `<span class="alpha-letter" data-letter="${l}">${l}</span>`).join("")
+    : "";
 }
 
 // Abre la vista de detalle de una receta concreta
@@ -476,13 +491,17 @@ const sourceEl = document.getElementById("detail-source");
   }
 }
 
-// Renderiza la lista de anotaciones generales filtrada
+// Renderiza el listado de anotaciones ordenadas alfabeticamente en formato acordeon
 function renderAnnotationsList() {
   const container = document.getElementById("annotations-list");
   const q = normalizeText(STATE.annSearchQuery);
 
   const filtered = STATE.annotations.filter((a) =>
-    !q || normalizeText(`${a.title} ${a.category} ${a.content}`).includes(q)
+    !q || normalizeText(`${a.title} ${a.content}`).includes(q)
+  );
+
+  filtered.sort((a, b) =>
+    String(a.title || "").localeCompare(String(b.title || ""), "es", { sensitivity: "base" })
   );
 
   if (filtered.length === 0) {
@@ -494,9 +513,14 @@ function renderAnnotationsList() {
     <article class="annotation-card" data-id="${a.id}">
       <div class="annotation-header">
         <strong>${a.title}</strong>
-        ${a.category ? `<span class="mini-tag">${a.category}</span>` : ""}
+        <span class="annotation-chevron">&#9662;</span>
       </div>
-      <div class="annotation-body">${a.content}</div>
+      <div class="annotation-content">
+        <div class="annotation-body">${a.content}</div>
+        <div class="annotation-actions">
+          <button type="button" class="text-btn btn-edit-ann" data-id="${a.id}">Edit note</button>
+        </div>
+      </div>
     </article>
   `).join("");
 }
@@ -851,11 +875,53 @@ function bindEvents() {
     renderAnnotationsList();
   });
 
+// Acordeon de notas: pulsar titulo despliega/pliega; pulsar Edit abre el modal
   document.getElementById("annotations-list").addEventListener("click", (e) => {
-    const card = e.target.closest(".annotation-card");
-    if (!card) return;
-    const ann = STATE.annotations.find((a) => String(a.id) === String(card.dataset.id));
-    if (ann) openAnnotationModal(ann);
+    const editBtn = e.target.closest(".btn-edit-ann");
+    if (editBtn) {
+      const ann = STATE.annotations.find((a) => String(a.id) === String(editBtn.dataset.id));
+      if (ann) openAnnotationModal(ann);
+      return;
+    }
+    const header = e.target.closest(".annotation-header");
+    if (header) {
+      header.closest(".annotation-card").classList.toggle("expanded");
+    }
+  });
+
+  // Navegacion por barra alfabetica lateral (clic y deslizamiento tactil)
+  const alphaIndex = document.getElementById("alpha-index");
+  const alphaBubble = document.getElementById("alpha-bubble");
+  let bubbleTimer = null;
+
+  const jumpToLetter = (letter) => {
+    if (!letter) return;
+    const target = document.querySelector(`#recipes-list .recipe-card[data-letter="${letter}"]`);
+    if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
+    alphaBubble.textContent = letter;
+    alphaBubble.classList.remove("hidden");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => alphaBubble.classList.add("hidden"), 450);
+  };
+
+  alphaIndex.addEventListener("click", (e) => {
+    const item = e.target.closest(".alpha-letter");
+    if (item) jumpToLetter(item.dataset.letter);
+  });
+
+  const handleAlphaTouch = (e) => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const el = document.elementFromPoint(touch.clientX, touch.clientY);
+    const item = el && el.closest(".alpha-letter");
+    if (item) jumpToLetter(item.dataset.letter);
+  };
+
+  alphaIndex.addEventListener("touchstart", handleAlphaTouch, { passive: false });
+  alphaIndex.addEventListener("touchmove", handleAlphaTouch, { passive: false });
+  alphaIndex.addEventListener("touchend", () => {
+    clearTimeout(bubbleTimer);
+    alphaBubble.classList.add("hidden");
   });
 
   document.getElementById("btn-save-annotation").addEventListener("click", async () => {

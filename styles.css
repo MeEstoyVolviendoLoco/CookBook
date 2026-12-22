@@ -416,21 +416,49 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 14px;
-  cursor: pointer;
+  overflow: hidden;
 }
 
 .annotation-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  padding: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.annotation-chevron {
+  font-size: 0.85rem;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.annotation-card.expanded .annotation-chevron {
+  transform: rotate(180deg);
+}
+
+.annotation-content {
+  display: none;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.annotation-card.expanded .annotation-content {
+  display: block;
 }
 
 .annotation-body {
   font-size: 0.9rem;
   color: var(--text);
   white-space: pre-wrap;
+  padding-top: 10px;
+}
+
+.annotation-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
 }
 
 /* Boton flotante y navegacion inferior */
@@ -641,4 +669,58 @@ button:disabled,
   opacity: 0.5 !important;
   pointer-events: none;
   cursor: not-allowed;
+}
+
+/* Margen superior al saltar a una receta desde el indice alfabetico */
+.recipe-card {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+/* Barra vertical de indice alfabetico en el lateral derecho */
+.alpha-index {
+  position: fixed;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px;
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 99px;
+  z-index: 80;
+  touch-action: none;
+  user-select: none;
+}
+
+.alpha-letter {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--primary);
+  width: 20px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.alpha-bubble {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(30, 58, 95, 0.9);
+  color: #ffffff;
+  font-size: 2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 150;
+  pointer-events: none;
 }
