@@ -453,9 +453,10 @@ const sourceEl = document.getElementById("detail-source");
   const sorted = [...ingredients].sort((a, b) => {
     const ia = catOrder.indexOf(a.category || "other");
     const ib = catOrder.indexOf(b.category || "other");
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    const diff = (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    if (diff !== 0) return diff;
+    return String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base" });
   });
-
   const ingContainer = document.getElementById("detail-ingredients");
   ingContainer.innerHTML = sorted.map((ing) => {
     const cat = CATEGORIES.find((c) => c.id === ing.category) || CATEGORIES[CATEGORIES.length - 1];
